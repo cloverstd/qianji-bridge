@@ -35,54 +35,68 @@ export function Trend({
         >
           <defs>
             <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#dba13c" stopOpacity={0.24} />
-              <stop offset="100%" stopColor="#dba13c" stopOpacity={0} />
+              <stop offset="0%" stopColor="#d07244" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="#d07244" stopOpacity={0.01} />
             </linearGradient>
             <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#278575" stopOpacity={0.17} />
-              <stop offset="100%" stopColor="#278575" stopOpacity={0} />
+              <stop offset="0%" stopColor="#0d7a5f" stopOpacity={0.18} />
+              <stop offset="100%" stopColor="#0d7a5f" stopOpacity={0.01} />
             </linearGradient>
           </defs>
           <CartesianGrid
-            strokeDasharray="4 4"
+            strokeDasharray="3 3"
             vertical={false}
-            stroke="#e9eeeb"
+            stroke="#eceae3"
           />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={{ fontSize: 12, fill: "#78837d" }}
-            minTickGap={22}
+            tick={{ fontSize: 11.5, fill: "#7a8780" }}
+            minTickGap={24}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fontSize: 12, fill: "#78837d" }}
+            tick={{ fontSize: 11.5, fill: "#7a8780" }}
             width={48}
             tickFormatter={(n) => (n >= 1000 ? n / 1000 + "k" : String(n))}
           />
           <Tooltip
             formatter={(v) => money(v)}
-            contentStyle={{ borderRadius: 12, border: "1px solid #e4e9e5" }}
+            contentStyle={{
+              borderRadius: 12,
+              border: "1px solid #e5e3dc",
+              backgroundColor: "rgba(255, 255, 255, 0.97)",
+              boxShadow: "0 8px 24px -6px rgba(20, 32, 26, 0.14)",
+              fontSize: 12.5,
+              padding: "10px 14px",
+            }}
+            labelStyle={{
+              color: "#6f7d76",
+              marginBottom: 4,
+              fontWeight: 600,
+            }}
           />
           <Area
             isAnimationActive={false}
             type="monotone"
             dataKey="income"
             name="收入"
-            stroke="#278575"
+            stroke="#0d7a5f"
             fill="url(#incomeFill)"
-            strokeWidth={2.5}
+            strokeWidth={2.25}
+            activeDot={{ r: 4.5, stroke: "#ffffff", strokeWidth: 2 }}
           />
           <Area
             isAnimationActive={false}
             type="monotone"
             dataKey="spend"
             name="净支出"
-            stroke="#dba13c"
+            stroke="#d07244"
             fill="url(#spendFill)"
-            strokeWidth={2.5}
+            strokeWidth={2.25}
+            activeDot={{ r: 4.5, stroke: "#ffffff", strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -124,7 +138,9 @@ export function Cards({
         <section className={"summary-card " + x.cls} key={x.label}>
           <div className="summary-label">
             <span>{x.label}</span>
-            <x.icon size={19} />
+            <span className="summary-icon">
+              <x.icon size={17} />
+            </span>
           </div>
           <strong>
             <small>{currency === "CNY" ? "¥" : currency}</small>
@@ -154,43 +170,46 @@ export function CategoryRanking({ stats }: { stats: Statistics }) {
       {!stats.categories.length ? (
         <Empty />
       ) : (
-        stats.categories.slice(0, 8).map((c, i) => (
-          <div className="rank-row" key={c.id}>
-            <span className="rank-number">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div className="rank-main">
-              <div>
-                <span>{c.name}</span>
-                <strong>
-                  {money(c.money)}{" "}
-                  <small className="muted">
-                    {sum.gt(0)
-                      ? new Decimal(c.money).div(sum).times(100).toFixed(1) +
-                        "%"
-                      : "—"}
-                  </small>
-                </strong>
-              </div>
-              <div className="track">
-                <i
-                  style={{
-                    width:
-                      Math.min(100, (Math.abs(Number(c.money)) / max) * 100) +
-                      "%",
-                    background: [
-                      "#278575",
-                      "#69a18d",
-                      "#e0ad53",
-                      "#94b3aa",
-                      "#b9c9c1",
-                    ][i % 5],
-                  }}
-                />
+        <div className="ranking-list">
+          {stats.categories.slice(0, 8).map((c, i) => (
+            <div className="rank-row" key={c.id}>
+              <span className="rank-number">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="rank-main">
+                <div>
+                  <span className="rank-name">{c.name}</span>
+                  <strong>
+                    {money(c.money)}{" "}
+                    <small className="muted">
+                      {sum.gt(0)
+                        ? new Decimal(c.money).div(sum).times(100).toFixed(1) +
+                          "%"
+                        : "—"}
+                    </small>
+                  </strong>
+                </div>
+                <div className="track">
+                  <i
+                    style={{
+                      width:
+                        Math.min(100, (Math.abs(Number(c.money)) / max) * 100) +
+                        "%",
+                      background: [
+                        "#0f6e5a",
+                        "#d07244",
+                        "#3b7a9e",
+                        "#c59a3b",
+                        "#6d8a74",
+                        "#8c7a94",
+                      ][i % 6],
+                    }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
     </section>
   );
@@ -222,14 +241,16 @@ export function BudgetPanel({
           used = new Decimal(b.used),
           remaining = total.minus(used),
           percent = total.gt(0) ? used.div(total).times(100).toNumber() : 0;
+        const isOver = remaining.lt(0);
+        const isWarn = !isOver && percent >= 80;
         return (
           <section
             className={"budget-card " + (full ? "panel" : "")}
             key={b.budgetid}
           >
             <div className="budget-title">
-              <span className="budget-icon">
-                <Wallet size={21} />
+              <span className={"budget-icon " + (isOver ? "over" : "")}>
+                <Wallet size={19} />
               </span>
               <div>
                 <h3>
@@ -238,17 +259,17 @@ export function BudgetPanel({
                     : (b.category?.name ?? "分类预算")}
                 </h3>
                 <span className="muted small">
-                  {remaining.lt(0) ? "已超出预算" : "稳稳掌握每一笔"}
+                  {isOver ? "已超出预算" : "稳稳掌握每一笔"}
                 </span>
               </div>
-              <strong className={remaining.lt(0) ? "negative" : ""}>
+              <strong className={isOver ? "negative" : isWarn ? "warn" : ""}>
                 {percent.toFixed(0)}
                 <small>%</small>
               </strong>
             </div>
             <div
               className={
-                "track budget-track " + (remaining.lt(0) ? "over" : "")
+                "track budget-track " + (isOver ? "over" : isWarn ? "warn" : "")
               }
             >
               <i style={{ width: Math.max(0, Math.min(100, percent)) + "%" }} />
@@ -263,13 +284,8 @@ export function BudgetPanel({
                 <strong>{money(total)}</strong>
               </div>
             </div>
-            <p
-              className={
-                "budget-remaining " + (remaining.lt(0) ? "negative" : "")
-              }
-            >
-              {remaining.lt(0) ? "已超支" : "还可支出"}{" "}
-              <b>{money(remaining.abs())}</b>
+            <p className={"budget-remaining " + (isOver ? "negative" : "")}>
+              {isOver ? "已超支" : "还可支出"} <b>{money(remaining.abs())}</b>
             </p>
           </section>
         );

@@ -179,43 +179,51 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="app-layout">
       <aside className={"sidebar " + (menu ? "open" : "")}>
-        <a className="brand" href="#overview">
-          <span className="brand-mark">迹</span>钱迹 <small>WEB</small>
-        </a>
-        <div className="sidebar-caption">个人记账工作台</div>
-        <nav>
-          {navigation.map(([key, label, Icon]) => (
-            <button
-              key={key}
-              onClick={() => nav(key)}
-              className={page === key ? "active" : ""}
-            >
-              <Icon size={19} />
-              {label}
-              {page === key && <span className="nav-indicator" />}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="connection">
-            <span className="status-dot" />
-            {bootstrap.demo ? "演示账本" : "钱迹账号已连接"}
-            <small>
-              {bootstrap.lastSync
-                ? "已同步 " + bootstrap.billCount + " 笔账单"
-                : "等待首次同步"}
-            </small>
+        <div className="sidebar-inner">
+          <div className="sidebar-header">
+            <a className="brand" href="#overview">
+              <span className="brand-mark">迹</span>钱迹 <small>WEB</small>
+            </a>
+            <div className="sidebar-caption">个人记账工作台</div>
           </div>
-          <button className="sidebar-user" onClick={() => nav("settings")}>
-            <span className="avatar">
-              {bootstrap.user.name?.slice(0, 1) ?? "钱"}
-            </span>
-            <span>
-              {bootstrap.user.name}
-              <small>{bootstrap.demo ? "演示模式" : "个人空间"}</small>
-            </span>
-            <Settings size={16} />
-          </button>
+          <nav>
+            {navigation.map(([key, label, Icon]) => (
+              <button
+                key={key}
+                onClick={() => nav(key)}
+                className={page === key ? "active" : ""}
+              >
+                <Icon size={18} strokeWidth={1.85} />
+                {label}
+                {page === key && <span className="nav-indicator" />}
+              </button>
+            ))}
+          </nav>
+          <div className="sidebar-bottom">
+            <div className="connection">
+              <div className="connection-row">
+                <span
+                  className={"status-dot " + (bootstrap.demo ? "demo" : "")}
+                />
+                <span>{bootstrap.demo ? "演示账本" : "钱迹账号已连接"}</span>
+              </div>
+              <small>
+                {bootstrap.lastSync
+                  ? "已同步 " + bootstrap.billCount + " 笔账单"
+                  : "等待首次同步"}
+              </small>
+            </div>
+            <button className="sidebar-user" onClick={() => nav("settings")}>
+              <span className="avatar">
+                {bootstrap.user.name?.slice(0, 1) ?? "钱"}
+              </span>
+              <span>
+                {bootstrap.user.name}
+                <small>{bootstrap.demo ? "演示模式" : "个人空间"}</small>
+              </span>
+              <Settings size={15} />
+            </button>
+          </div>
         </div>
       </aside>
       {menu && <div className="menu-backdrop" onClick={() => setMenu(false)} />}
@@ -227,7 +235,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
               aria-label="打开导航"
               onClick={() => setMenu(true)}
             >
-              <Menu size={21} />
+              <Menu size={20} />
             </button>
             <span>我的账本</span>
             <ChevronRight size={14} />
@@ -248,7 +256,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
               disabled={syncing}
               onClick={() => sync()}
             >
-              <RefreshCw size={15} className={syncing ? "spin" : ""} />
+              <RefreshCw size={14} className={syncing ? "spin" : ""} />
               {syncing ? "同步中" : "同步账单"}
             </button>
           </div>
@@ -256,7 +264,9 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
         <div className="workspace-content">
           {bootstrap.demo && (
             <div className="demo-banner">
-              <span>演示模式 · 当前数据为虚构样例</span>
+              <span className="demo-banner-text">
+                演示模式 · 当前数据为虚构样例
+              </span>
               <button onClick={onLogout}>
                 连接我的钱迹 <ArrowRight size={14} />
               </button>
@@ -293,7 +303,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
             {page !== "settings" && (
               <div className="heading-actions">
                 <label className="book-select">
-                  <BookOpen size={16} />
+                  <BookOpen size={15} />
                   <select
                     aria-label="选择账本"
                     value={bookid}
@@ -317,7 +327,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                     title={bootstrap.demo ? "登录后可在测试账本验证写入" : ""}
                     onClick={() => setWrite({ action: "create" })}
                   >
-                    <Plus size={18} />
+                    <Plus size={17} />
                     记一笔
                   </button>
                 )}
@@ -327,15 +337,17 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
           {(page === "overview" || page === "budgets") && (
             <div className="period-toolbar">
               <div className="inline-controls">
-                <CalendarDays size={18} />
-                <input
-                  aria-label="选择月份"
-                  type="month"
-                  value={month}
-                  onChange={(e) => {
-                    if (e.target.value) setMonth(e.target.value);
-                  }}
-                />
+                <span className="period-picker">
+                  <CalendarDays size={16} />
+                  <input
+                    aria-label="选择月份"
+                    type="month"
+                    value={month}
+                    onChange={(e) => {
+                      if (e.target.value) setMonth(e.target.value);
+                    }}
+                  />
+                </span>
                 {page === "budgets" && (
                   <div className="tabs compact">
                     <button
@@ -353,7 +365,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                   </div>
                 )}
               </div>
-              <span className="muted small">
+              <span className="meta-pill">
                 {bootstrap.config.mcurrency ?? "CNY"} · 北京时间
               </span>
             </div>
@@ -376,10 +388,14 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                         <div className="panel-heading">
                           <h2>收支趋势</h2>
                           <div className="legend">
-                            <span className="income-dot" />
-                            收入
-                            <span className="spend-dot" />
-                            净支出
+                            <span className="legend-item">
+                              <span className="legend-dot income-dot" />
+                              收入
+                            </span>
+                            <span className="legend-item">
+                              <span className="legend-dot spend-dot" />
+                              净支出
+                            </span>
                           </div>
                         </div>
                         <Trend data={stats.data.trend} />
@@ -472,7 +488,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                         qs({ ...filters, bookid, format: "csv" })
                       }
                     >
-                      <Download size={15} />
+                      <Download size={14} />
                       CSV
                     </a>
                     <a
@@ -482,7 +498,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                         qs({ ...filters, bookid, format: "json" })
                       }
                     >
-                      <Download size={15} />
+                      <Download size={14} />
                       JSON
                     </a>
                   </div>
@@ -515,7 +531,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                         }))
                       }
                     >
-                      <ChevronLeft size={18} />
+                      <ChevronLeft size={17} />
                     </button>
                     <span>
                       {filters.page ?? 1} /{" "}
@@ -535,7 +551,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                         }))
                       }
                     >
-                      <ChevronRight size={18} />
+                      <ChevronRight size={17} />
                     </button>
                   </div>
                 </div>
@@ -599,7 +615,7 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                           ["reimbursement", "报销"],
                           ["unknown", "其他类型"],
                         ].map(([key, label]) => (
-                          <div key={key}>
+                          <div className="other-total-item" key={key}>
                             <span>{label}</span>
                             <strong>
                               {money(
@@ -626,22 +642,60 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                           <thead>
                             <tr>
                               <th>期间</th>
-                              <th>收入</th>
-                              <th>净支出</th>
-                              <th>退款</th>
-                              <th>净结余</th>
+                              <th className="right">收入</th>
+                              <th className="right">净支出</th>
+                              <th className="right">退款</th>
+                              <th className="right">净结余</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {stats.data.trend.map((t) => (
-                              <tr key={t.date}>
-                                <td>{t.date}</td>
-                                <td>{money(t.income)}</td>
-                                <td>{money(t.spend)}</td>
-                                <td>{money(t.refund)}</td>
-                                <td>{money(t.net)}</td>
-                              </tr>
-                            ))}
+                            {stats.data.trend.map((t) => {
+                              const incomeNum = Number(t.income),
+                                spendNum = Number(t.spend),
+                                refundNum = Number(t.refund),
+                                netNum = Number(t.net);
+                              return (
+                                <tr key={t.date}>
+                                  <td className="nowrap">{t.date}</td>
+                                  <td
+                                    className={
+                                      "right amount " +
+                                      (incomeNum > 0 ? "positive" : "muted")
+                                    }
+                                  >
+                                    {money(t.income)}
+                                  </td>
+                                  <td
+                                    className={
+                                      "right amount " +
+                                      (spendNum === 0 ? "muted" : "")
+                                    }
+                                  >
+                                    {money(t.spend)}
+                                  </td>
+                                  <td
+                                    className={
+                                      "right amount " +
+                                      (refundNum === 0 ? "muted" : "")
+                                    }
+                                  >
+                                    {money(t.refund)}
+                                  </td>
+                                  <td
+                                    className={
+                                      "right amount " +
+                                      (netNum > 0
+                                        ? "positive"
+                                        : netNum < 0
+                                          ? "negative"
+                                          : "muted")
+                                    }
+                                  >
+                                    {money(t.net)}
+                                  </td>
+                                </tr>
+                              );
+                            })}
                           </tbody>
                         </table>
                       </div>
@@ -671,23 +725,46 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
                               : Number(x.totalspend),
                         }))}
                       >
-                        <CartesianGrid vertical={false} strokeDasharray="4 4" />
-                        <XAxis dataKey="date" tickLine={false} />
-                        <YAxis tickLine={false} />
-                        <Tooltip formatter={(v) => money(v)} />
+                        <CartesianGrid
+                          vertical={false}
+                          strokeDasharray="3 3"
+                          stroke="#eceae3"
+                        />
+                        <XAxis
+                          dataKey="date"
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fontSize: 11.5, fill: "#7a8780" }}
+                        />
+                        <YAxis
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fontSize: 11.5, fill: "#7a8780" }}
+                        />
+                        <Tooltip
+                          formatter={(v) => money(v)}
+                          contentStyle={{
+                            borderRadius: 12,
+                            border: "1px solid #e5e3dc",
+                            backgroundColor: "rgba(255, 255, 255, 0.97)",
+                            boxShadow: "0 8px 24px -6px rgba(20, 32, 26, 0.14)",
+                            fontSize: 12.5,
+                            padding: "10px 14px",
+                          }}
+                        />
                         <Bar
                           isAnimationActive={false}
                           dataKey="spend"
                           name="当日支出"
-                          fill="#278575"
-                          radius={[4, 4, 0, 0]}
+                          fill="#0f6e5a"
+                          radius={[5, 5, 0, 0]}
                         />
                         <Bar
                           isAnimationActive={false}
                           dataKey="totalspend"
                           name="累计支出"
-                          fill="#b9cfc7"
-                          radius={[4, 4, 0, 0]}
+                          fill="#c9dad3"
+                          radius={[5, 5, 0, 0]}
                         />
                       </BarChart>
                     </ResponsiveContainer>

@@ -113,15 +113,20 @@ export function Resources({
                 {list.map((b: Book, i: number) => (
                   <article className="book-card" key={b.bookid}>
                     <div className={"book-cover cover" + (i % 3)}>
-                      <BookOpen size={38} />
-                      <span>QIANJI / {String(i + 1).padStart(2, "0")}</span>
+                      <div className="book-cover-top">
+                        <BookOpen size={24} />
+                        <span>QIANJI / {String(i + 1).padStart(2, "0")}</span>
+                      </div>
+                      <span>{b.typename ?? "个人账本"}</span>
                     </div>
-                    <h3>{b.name}</h3>
-                    <p className="muted small">
-                      {b.members?.length ?? b.membercount ?? 0} 位成员 ·{" "}
-                      {b.typename ?? "个人账本"}
-                    </p>
-                    <small className="muted id">{b.bookid}</small>
+                    <div className="book-card-body">
+                      <h3>{b.name}</h3>
+                      <p className="muted small">
+                        {b.members?.length ?? b.membercount ?? 0} 位成员 ·{" "}
+                        {b.typename ?? "个人账本"}
+                      </p>
+                      <small className="muted id">{b.bookid}</small>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -132,8 +137,12 @@ export function Resources({
                   .map((c: Category) => (
                     <div className="category-group" key={c.bookid + c.id}>
                       <h3>
-                        <span className="category-icon">
-                          <Shapes size={17} />
+                        <span
+                          className={
+                            "category-icon " + (c.type === 1 ? "t1" : "t0")
+                          }
+                        >
+                          <Shapes size={15} />
                         </span>
                         {c.name}
                         <small className="muted">
@@ -159,17 +168,17 @@ export function Resources({
                       {kind === "currencies" ? (
                         <>
                           <th>币种</th>
-                          <th>参考汇率</th>
-                          <th>更新时间</th>
+                          <th className="right">参考汇率</th>
+                          <th className="right">更新时间</th>
                         </>
                       ) : kind === "assets" || kind === "loans" ? (
                         <>
                           <th>币种</th>
-                          <th>余额 / 未结清</th>
+                          <th className="right">余额 / 未结清</th>
                           {kind === "loans" && (
                             <>
-                              <th>本金</th>
-                              <th>已还金额</th>
+                              <th className="right">本金</th>
+                              <th className="right">已还金额</th>
                             </>
                           )}
                         </>
@@ -186,22 +195,32 @@ export function Resources({
                         </td>
                         {kind === "currencies" ? (
                           <>
-                            <td>{r.symbol}</td>
-                            <td className="amount">{r.baseprice}</td>
-                            <td className="muted">{datetime(r.pricetime)}</td>
+                            <td>
+                              <span className="currency-code">{r.symbol}</span>
+                            </td>
+                            <td className="right amount">{r.baseprice}</td>
+                            <td className="right muted">
+                              {datetime(r.pricetime)}
+                            </td>
                           </>
                         ) : kind === "assets" || kind === "loans" ? (
                           <>
                             <td>
-                              {r.currency ??
-                                bootstrap.config.mcurrency ??
-                                "CNY"}
+                              <span className="currency-code">
+                                {r.currency ??
+                                  bootstrap.config.mcurrency ??
+                                  "CNY"}
+                              </span>
                             </td>
-                            <td className="amount">{money(r.money)}</td>
+                            <td className="right amount">{money(r.money)}</td>
                             {kind === "loans" && (
                               <>
-                                <td>{money(r.loan?.money)}</td>
-                                <td>{money(r.loan?.totalpay)}</td>
+                                <td className="right amount">
+                                  {money(r.loan?.money)}
+                                </td>
+                                <td className="right amount muted">
+                                  {money(r.loan?.totalpay)}
+                                </td>
                               </>
                             )}
                           </>

@@ -74,37 +74,61 @@ export function TunnelSettings({
       setBusy(false);
     }
   }
+  const statePillClass =
+    remote.error || status?.state === "error"
+      ? "error"
+      : status?.state === "ready"
+        ? "ready"
+        : status?.state === "connecting"
+          ? ""
+          : "neutral";
   return (
     <div className="tunnel-settings">
-      <h3>OpenAI Tunnel</h3>
-      <p className="muted">
-        在这里配置服务器到 ChatGPT 的连接。先绑定上方钱迹账号，再填写 Tunnel
-        信息。
-      </p>
+      <div className="subsection-header">
+        <h3>OpenAI Tunnel</h3>
+        <p className="muted">
+          在这里配置服务器到 ChatGPT 的连接。先绑定上方钱迹账号，再填写 Tunnel
+          信息。
+        </p>
+      </div>
       {error && <Notice kind="error">{error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
       {remote.error && (
         <Notice kind="error">无法读取最新状态：{remote.error}</Notice>
       )}
-      <dl className="detail-list" aria-live="polite">
-        <dt>Tunnel 状态</dt>
-        <dd>
-          {remote.error ? "状态未知" : status ? states[status.state] : "读取中"}
-        </dd>
-        <dt>运行密钥</dt>
-        <dd>{status?.hasKey ? "已加密保存（不回显）" : "未配置"}</dd>
-        <dt>最近成功轮询</dt>
-        <dd>
-          {status?.lastPollAt
-            ? new Date(status.lastPollAt).toLocaleString("zh-CN")
-            : "尚无记录"}
-        </dd>
-        <dt>最近检查</dt>
-        <dd>
-          {status
-            ? new Date(status.checkedAt).toLocaleTimeString("zh-CN")
-            : "—"}
-        </dd>
+      <dl className="status-grid" aria-live="polite">
+        <div className="status-grid-item">
+          <dt>Tunnel 状态</dt>
+          <dd>
+            <span className={"status-pill " + statePillClass}>
+              {remote.error
+                ? "状态未知"
+                : status
+                  ? states[status.state]
+                  : "读取中"}
+            </span>
+          </dd>
+        </div>
+        <div className="status-grid-item">
+          <dt>运行密钥</dt>
+          <dd>{status?.hasKey ? "已加密保存（不回显）" : "未配置"}</dd>
+        </div>
+        <div className="status-grid-item">
+          <dt>最近成功轮询</dt>
+          <dd>
+            {status?.lastPollAt
+              ? new Date(status.lastPollAt).toLocaleString("zh-CN")
+              : "尚无记录"}
+          </dd>
+        </div>
+        <div className="status-grid-item">
+          <dt>最近检查</dt>
+          <dd>
+            {status
+              ? new Date(status.checkedAt).toLocaleTimeString("zh-CN")
+              : "—"}
+          </dd>
+        </div>
       </dl>
       {!remote.error && status && (
         <Notice kind={status.state === "error" ? "error" : "info"}>
@@ -148,11 +172,13 @@ export function TunnelSettings({
             autoComplete="new-password"
           />
         </Field>
-        <p className="muted">
+        <p className="muted tunnel-form-note">
           密钥仅在保存时发送到服务器并加密存储。无需填写 ChatGPT 密码或 Cookie。
         </p>
         {!connected && !demo && (
-          <p className="muted">请先点击上方「连接当前账号到 MCP」。</p>
+          <p className="muted tunnel-form-note">
+            请先点击上方「连接当前账号到 MCP」。
+          </p>
         )}
         <div className="tunnel-actions">
           <button
@@ -189,7 +215,7 @@ export function TunnelSettings({
           </button>
           <button
             type="button"
-            className="secondary"
+            className="danger-ghost"
             disabled={locked || !status?.configured}
             onClick={() => setConfirmDelete(true)}
           >
@@ -198,24 +224,26 @@ export function TunnelSettings({
         </div>
       </form>
       {confirmDelete && (
-        <div className="notice">
+        <div className="confirm-bar" role="status">
           <span>
             删除将停止 Tunnel 并移除当前保存的密钥；以后连接需重新填写。
           </span>
-          <button
-            className="secondary"
-            disabled={busy}
-            onClick={() => void send("delete")}
-          >
-            确认删除配置
-          </button>
-          <button
-            className="secondary"
-            disabled={busy}
-            onClick={() => setConfirmDelete(false)}
-          >
-            取消
-          </button>
+          <div className="inline-controls">
+            <button
+              className="danger"
+              disabled={busy}
+              onClick={() => void send("delete")}
+            >
+              确认删除配置
+            </button>
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() => setConfirmDelete(false)}
+            >
+              取消
+            </button>
+          </div>
         </div>
       )}
       <details className="tunnel-help">

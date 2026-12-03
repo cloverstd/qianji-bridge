@@ -1,5 +1,12 @@
 import React, { useEffect } from "react";
-import { AlertCircle, FileText, LoaderCircle, X } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  FileText,
+  Info,
+  LoaderCircle,
+  X,
+} from "lucide-react";
 export function Notice({
   children,
   kind = "info",
@@ -12,7 +19,13 @@ export function Notice({
       role={kind === "error" ? "alert" : "status"}
       className={"notice " + kind}
     >
-      <AlertCircle size={17} />
+      {kind === "success" ? (
+        <CheckCircle2 size={17} />
+      ) : kind === "error" ? (
+        <AlertCircle size={17} />
+      ) : (
+        <Info size={17} />
+      )}
       <span>{children}</span>
     </div>
   );
@@ -26,7 +39,9 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      <FileText size={30} />
+      <span className="empty-icon">
+        <FileText size={22} />
+      </span>
       <strong>{text}</strong>
       <p>{detail}</p>
     </div>
@@ -35,7 +50,7 @@ export function Empty({
 export function Loading() {
   return (
     <div className="loading" role="status">
-      <LoaderCircle className="spin" size={20} />
+      <LoaderCircle className="spin" size={19} />
       正在读取…
     </div>
   );
@@ -81,10 +96,10 @@ export function Modal({
       <header>
         <h2>{title}</h2>
         <button className="icon-button" onClick={onClose} aria-label="关闭">
-          <X size={21} />
+          <X size={19} />
         </button>
       </header>
-      {children}
+      <div className="modal-body">{children}</div>
     </dialog>
   );
 }

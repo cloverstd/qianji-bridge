@@ -58,24 +58,30 @@ export function Login({
           </p>
           <div className="login-ledger">
             <span>
-              <Coffee size={20} />
+              <span className="login-ledger-icon">
+                <Coffee size={17} />
+              </span>
               一杯咖啡 <b>− 28.00</b>
             </span>
             <span>
-              <BookOpen size={20} />
+              <span className="login-ledger-icon">
+                <BookOpen size={17} />
+              </span>
               一本好书 <b>− 48.00</b>
             </span>
             <span>
-              <CircleDollarSign size={20} />
-              认真生活，清晰记录 <Check size={18} />
+              <CircleDollarSign size={17} />
+              认真生活，清晰记录 <Check size={16} />
             </span>
           </div>
         </div>
         <small>个人记账工作台 · 自部署版</small>
       </div>
       <section className="login-panel">
-        <form onSubmit={login}>
-          <div className="mobile-brand">钱迹 WEB</div>
+        <div className="mobile-brand brand">
+          <span className="brand-mark">迹</span>钱迹 <small>WEB</small>
+        </div>
+        <form onSubmit={login} className="login-card">
           <span className="eyebrow">WELCOME BACK</span>
           <h2>登录你的钱迹账号</h2>
           <p className="muted">使用钱迹 App 绑定的邮箱和密码</p>
@@ -103,12 +109,12 @@ export function Login({
               <LoaderCircle className="spin" size={18} />
             ) : (
               <>
-                登录并连接 <ArrowRight size={18} />
+                登录并连接 <ArrowRight size={17} />
               </>
             )}
           </button>
           <p className="privacy">
-            <ShieldCheck size={16} />
+            <ShieldCheck size={15} />
             密码仅用于本次登录，不会保存在服务器。
           </p>
           {demoAvailable && (
@@ -132,7 +138,7 @@ export function Login({
                   }
                 }}
               >
-                体验演示账本 <ArrowUpRight size={17} />
+                体验演示账本 <ArrowUpRight size={16} />
               </button>
               <p className="small muted center">
                 演示数据独立，不会连接或修改真实账本

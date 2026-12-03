@@ -4,6 +4,8 @@ import {
   RotateCcw,
   ReceiptText,
   ArrowDownLeft,
+  ArrowUpRight,
+  ArrowLeftRight,
   LoaderCircle,
   Pencil,
   Trash2,
@@ -53,11 +55,15 @@ export function BillTable({
                 <button className="bill-name" onClick={() => onSelect(b.id)}>
                   <span className={"category-icon t" + b.type}>
                     {b.type === 1 ? (
-                      <ArrowDownLeft size={18} />
+                      <ArrowDownLeft size={17} />
                     ) : b.type === 20 ? (
-                      <RotateCcw size={18} />
+                      <RotateCcw size={16} />
+                    ) : b.type === 2 || b.type === 3 ? (
+                      <ArrowLeftRight size={16} />
+                    ) : b.type === 0 ? (
+                      <ArrowUpRight size={17} />
                     ) : (
-                      <ReceiptText size={18} />
+                      <ReceiptText size={16} />
                     )}
                   </span>
                   <span>
@@ -125,14 +131,23 @@ export function FiltersBar({
   ];
   return (
     <div className="filters-panel">
-      <div className="search-box">
-        <Search size={17} />
-        <input
-          aria-label="搜索备注"
-          placeholder="搜索账单备注…"
-          value={filters.query ?? ""}
-          onChange={(e) => set("query", e.target.value)}
-        />
+      <div className="filters-top">
+        <div className="search-box">
+          <Search size={16} />
+          <input
+            aria-label="搜索备注"
+            placeholder="搜索账单备注…"
+            value={filters.query ?? ""}
+            onChange={(e) => set("query", e.target.value)}
+          />
+        </div>
+        <button
+          className="text-button"
+          onClick={() => onChange({ bookid: filters.bookid, page: "1" })}
+        >
+          <RotateCcw size={14} />
+          清除筛选
+        </button>
       </div>
       <div className="filter-grid">
         <Field label="开始日期">
@@ -219,13 +234,6 @@ export function FiltersBar({
           />
         </Field>
       </div>
-      <button
-        className="text-button"
-        onClick={() => onChange({ bookid: filters.bookid, page: "1" })}
-      >
-        <RotateCcw size={14} />
-        清除筛选
-      </button>
     </div>
   );
 }
@@ -301,34 +309,36 @@ export function WriteForm({
             <Notice kind={result.status === "confirmed" ? "success" : "error"}>
               {result.message}
             </Notice>
-            {result.status !== "confirmed" && (
-              <button
-                type="button"
-                disabled={busy}
-                className="secondary"
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    setResult(
-                      await api(
-                        "/writes/" + requestId.current + "/reconcile",
-                        {},
-                      ),
-                    );
-                    onDone();
-                  } catch (e) {
-                    setMessage((e as Error).message);
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                只核查结果，不重新提交
+            <div className="write-result-actions">
+              {result.status !== "confirmed" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="secondary"
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      setResult(
+                        await api(
+                          "/writes/" + requestId.current + "/reconcile",
+                          {},
+                        ),
+                      );
+                      onDone();
+                    } catch (e) {
+                      setMessage((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  只核查结果，不重新提交
+                </button>
+              )}
+              <button type="button" className="primary" onClick={onClose}>
+                完成
               </button>
-            )}
-            <button type="button" className="primary" onClick={onClose}>
-              完成
-            </button>
+            </div>
           </>
         ) : (
           <>
@@ -343,72 +353,78 @@ export function WriteForm({
                 {money(bill?.money)}。删除会同步到钱迹 App。
               </p>
             )}
-            <Field label="账本">
-              <select
-                value={bookid}
-                disabled={!!bill}
-                onChange={(e) => setBookid(e.target.value)}
-                required
-              >
-                <option value="" disabled>
-                  请选择账本
-                </option>
-                {bootstrap.books.map((b: Book) => (
-                  <option key={b.bookid} value={b.bookid}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {isRecord && (
-              <Field label="类型">
+            <div className={isRecord ? "write-form-row" : ""}>
+              <Field label="账本">
                 <select
-                  value={type}
-                  onChange={(e) => setType(Number(e.target.value))}
+                  value={bookid}
+                  disabled={!!bill}
+                  onChange={(e) => setBookid(e.target.value)}
+                  required
                 >
-                  <option value={0}>支出</option>
-                  <option value={1}>收入</option>
-                  <option value={5}>待报销支出</option>
+                  <option value="" disabled>
+                    请选择账本
+                  </option>
+                  {bootstrap.books.map((b: Book) => (
+                    <option key={b.bookid} value={b.bookid}>
+                      {b.name}
+                    </option>
+                  ))}
                 </select>
               </Field>
-            )}
+              {isRecord && (
+                <Field label="类型">
+                  <select
+                    value={type}
+                    onChange={(e) => setType(Number(e.target.value))}
+                  >
+                    <option value={0}>支出</option>
+                    <option value={1}>收入</option>
+                    <option value={5}>待报销支出</option>
+                  </select>
+                </Field>
+              )}
+            </div>
             {isAmount && (
               <>
-                <Field label={`金额（${bootstrap.config.mcurrency ?? "CNY"}）`}>
-                  <input
-                    name="money"
-                    inputMode="decimal"
-                    pattern="[0-9]+(\.[0-9]{1,2})?"
-                    required
-                    defaultValue={isRecord ? bill?.money : undefined}
-                    placeholder="0.00"
-                  />
-                </Field>
-                {isRecord && (
-                  <Field label="分类">
-                    <select
-                      name="cateid"
-                      defaultValue={bill?.cateid ?? ""}
+                <div className={isRecord ? "write-form-row" : ""}>
+                  <Field
+                    label={`金额（${bootstrap.config.mcurrency ?? "CNY"}）`}
+                  >
+                    <input
+                      name="money"
+                      inputMode="decimal"
+                      pattern="[0-9]+(\.[0-9]{1,2})?"
                       required
-                    >
-                      <option value="" disabled>
-                        请选择分类
-                      </option>
-                      {bootstrap.categories
-                        .filter(
-                          (c: Category) =>
-                            c.type === (type === 1 ? 1 : 0) &&
-                            (c.bookid === bookid || c.bookid === "-1"),
-                        )
-                        .map((c: Category) => (
-                          <option key={c.bookid + c.id} value={c.id}>
-                            {c.level === 2 ? "└ " : ""}
-                            {c.name}
-                          </option>
-                        ))}
-                    </select>
+                      defaultValue={isRecord ? bill?.money : undefined}
+                      placeholder="0.00"
+                    />
                   </Field>
-                )}
+                  {isRecord && (
+                    <Field label="分类">
+                      <select
+                        name="cateid"
+                        defaultValue={bill?.cateid ?? ""}
+                        required
+                      >
+                        <option value="" disabled>
+                          请选择分类
+                        </option>
+                        {bootstrap.categories
+                          .filter(
+                            (c: Category) =>
+                              c.type === (type === 1 ? 1 : 0) &&
+                              (c.bookid === bookid || c.bookid === "-1"),
+                          )
+                          .map((c: Category) => (
+                            <option key={c.bookid + c.id} value={c.id}>
+                              {c.level === 2 ? "└ " : ""}
+                              {c.name}
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                  )}
+                </div>
                 <Field label="发生时间（北京时间）">
                   <input
                     name="time"
@@ -454,7 +470,7 @@ export function WriteForm({
               >
                 {busy ? (
                   <>
-                    <LoaderCircle className="spin" size={17} />
+                    <LoaderCircle className="spin" size={16} />
                     提交与核验中…
                   </>
                 ) : testing ? (
@@ -504,45 +520,47 @@ export function BillDetail({
               </strong>
               <p className="muted">{b.remark || "无备注"}</p>
             </div>
-            <dl className="detail-list">
-              <dt>账单 ID</dt>
-              <dd className="id">{b.id}</dd>
-              <dt>账本</dt>
-              <dd>
-                {bootstrap.books.find((x: Book) => x.bookid === b.bookid)
-                  ?.name ?? b.bookid}
-              </dd>
-              <dt>分类</dt>
-              <dd>
-                {bootstrap.categories.find((c: Category) => c.id === b.cateid)
-                  ?.name ?? b.cateid}
-              </dd>
-              <dt>发生时间</dt>
-              <dd>{datetime(b.time)}</dd>
-              <dt>成员</dt>
-              <dd>
-                {bootstrap.books
-                  .flatMap((x: Book) => x.members ?? [])
-                  .find((m: Raw) => String(m.id) === b.userid)?.name ??
-                  b.userid}
-              </dd>
-              <dt>资产</dt>
-              <dd>
-                {String(b.assetid ?? "-1") === "-1" ? "未关联" : b.assetid}
-              </dd>
-              {b.extra?.curr && (
-                <>
-                  <dt>原币金额</dt>
-                  <dd>
-                    {b.extra.curr.ss} {money(b.extra.curr.sv)}
-                  </dd>
-                  <dt>历史换算金额</dt>
-                  <dd>
-                    {b.extra.curr.ts} {money(b.extra.curr.tv)}
-                  </dd>
-                </>
-              )}
-            </dl>
+            <div className="detail-spec">
+              <dl className="detail-list">
+                <dt>账单 ID</dt>
+                <dd className="id">{b.id}</dd>
+                <dt>账本</dt>
+                <dd>
+                  {bootstrap.books.find((x: Book) => x.bookid === b.bookid)
+                    ?.name ?? b.bookid}
+                </dd>
+                <dt>分类</dt>
+                <dd>
+                  {bootstrap.categories.find((c: Category) => c.id === b.cateid)
+                    ?.name ?? b.cateid}
+                </dd>
+                <dt>发生时间</dt>
+                <dd>{datetime(b.time)}</dd>
+                <dt>成员</dt>
+                <dd>
+                  {bootstrap.books
+                    .flatMap((x: Book) => x.members ?? [])
+                    .find((m: Raw) => String(m.id) === b.userid)?.name ??
+                    b.userid}
+                </dd>
+                <dt>资产</dt>
+                <dd>
+                  {String(b.assetid ?? "-1") === "-1" ? "未关联" : b.assetid}
+                </dd>
+                {b.extra?.curr && (
+                  <>
+                    <dt>原币金额</dt>
+                    <dd>
+                      {b.extra.curr.ss} {money(b.extra.curr.sv)}
+                    </dd>
+                    <dt>历史换算金额</dt>
+                    <dd>
+                      {b.extra.curr.ts} {money(b.extra.curr.tv)}
+                    </dd>
+                  </>
+                )}
+              </dl>
+            </div>
             {data.related.length > 0 && (
               <div className="related">
                 <h3>关联账单</h3>
@@ -575,11 +593,11 @@ export function BillDetail({
                   onClick={() => onWrite(action, b, data.revision)}
                 >
                   {action === "edit" ? (
-                    <Pencil size={15} />
+                    <Pencil size={14} />
                   ) : action === "delete" ? (
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   ) : (
-                    <RotateCcw size={15} />
+                    <RotateCcw size={14} />
                   )}{" "}
                   {actionLabels[action]}
                 </button>
