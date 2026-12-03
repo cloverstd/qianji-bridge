@@ -1,6 +1,6 @@
 import type { Client } from "./client.js";
 import { AppError, requireList } from "./client.js";
-import type { Store, Session } from "./store.js";
+import type { SqlStore as Store, Session } from "./sql-store.js";
 import { normalizeBill, normalizeCategory } from "./domain.js";
 import type { Snapshot } from "../shared/types.js";
 export class AccountLocks {

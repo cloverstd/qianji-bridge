@@ -273,37 +273,16 @@ export async function createApp(options: AppOptions = {}) {
     } else store.disconnectMcp(req.account.uid);
     return { connected: store.mcpAccount()?.uid === req.account.uid };
   });
-  app.post("/api/settings/test-book", async (req) => {
-    if (req.account.demo)
-      throw new AppError("DEMO_READONLY", "请使用真实账号指定测试账本", 403);
-    const { bookid } = z.object({ bookid: z.string() }).parse(req.body);
-    if (!snap(req.account).books.some((b) => b.bookid === bookid))
-      throw new AppError("BOOK", "测试账本不存在");
-    const settings = store.settings(req.account.uid);
-    store.saveSettings(req.account.uid, { ...settings, testBookid: bookid });
-    return { ok: true };
-  });
+  app.post("/api/settings/test-book", async (req) =>
+    service.setTestBook(req.account, req.body),
+  );
   app.post("/api/writes", async (req) => service.write(req.account, req.body));
   app.post<{ Params: { id: string } }>(
     "/api/writes/:id/reconcile",
     async (req) => service.reconcile(req.account, req.params.id),
   );
   app.post<{ Params: { id: string } }>("/api/writes/:id/resolve", async (req) =>
-    locks.run(req.account.uid, async () => {
-      z.object({ confirmedNotApplied: z.literal(true) })
-        .strict()
-        .parse(req.body);
-      const op = store.operation(req.account.uid, req.params.id);
-      if (!op || !["pending", "uncertain"].includes(op.public.status))
-        throw new AppError("OPERATION_STATE", "该写入无需人工处理", 409);
-      op.public = {
-        ...op.public,
-        status: "dismissed",
-        message: "已由用户在钱迹核实未发生；该请求不会重新发送",
-      };
-      store.saveOperation(req.account.uid, req.params.id, op);
-      return op.public;
-    }),
+    service.resolveWrite(req.account, req.params.id, req.body),
   );
   if (options.serveStatic !== false && existsSync(resolve("dist/index.html"))) {
     await app.register(staticPlugin, { root: resolve("dist") });

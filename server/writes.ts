@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { parse, stringify, LosslessNumber } from "lossless-json";
 import { Decimal } from "decimal.js";
 import { AppError, type Client } from "./client.js";
-import type { Store, Session } from "./store.js";
+import type { SqlStore as Store, Session } from "./sql-store.js";
 import type { Raw, Bill, WriteAction } from "../shared/types.js";
 import { actionLabels } from "../shared/types.js";
 import { syncAccount } from "./sync.js";

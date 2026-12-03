@@ -4,6 +4,8 @@
 
 现已包含 React + TypeScript 前端、Fastify 后端、SQLite 持久化、Docker 部署与测试。
 
+使用 Cloudflare Workers 承载整站、公网 MCP 和 GitHub 推送自动发布，见 [Workers 部署与鉴权](docs/09-Cloudflare-Workers.md)。
+
 ## 启动网页版
 
 ```bash

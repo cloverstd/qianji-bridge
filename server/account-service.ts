@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Decimal } from "decimal.js";
-import { Store, type Session } from "./store.js";
+import type { SqlStore as Store, Session } from "./sql-store.js";
 import { AppError, requireList, type Client } from "./client.js";
 import { AccountLocks, syncAccount } from "./sync.js";
 import { filterBills, statistics, publicBill } from "./domain.js";
@@ -301,7 +301,35 @@ export function createAccountService(
     });
   const reconcile = async (account: Session, id: string) =>
     locks.run(account.uid, () => reconcileWrite(store, client, account, id));
+  const setTestBook = (account: Session, body: unknown) => {
+    if (account.demo)
+      throw new AppError("DEMO_READONLY", "请使用真实账号指定测试账本", 403);
+    const { bookid } = z.object({ bookid: z.string() }).parse(body);
+    if (!snap(account).books.some((b) => b.bookid === bookid))
+      throw new AppError("BOOK", "测试账本不存在");
+    const settings = store.settings(account.uid);
+    store.saveSettings(account.uid, { ...settings, testBookid: bookid });
+    return { ok: true };
+  };
+  const resolveWrite = (account: Session, id: string, body: unknown) =>
+    locks.run(account.uid, async () => {
+      z.object({ confirmedNotApplied: z.literal(true) })
+        .strict()
+        .parse(body);
+      const op = store.operation(account.uid, id);
+      if (!op || !["pending", "uncertain"].includes(op.public.status))
+        throw new AppError("OPERATION_STATE", "该写入无需人工处理", 409);
+      op.public = {
+        ...op.public,
+        status: "dismissed",
+        message: "已由用户在钱迹核实未发生；该请求不会重新发送",
+      };
+      store.saveOperation(account.uid, id, op);
+      return op.public;
+    });
   return {
+    setTestBook,
+    resolveWrite,
     bootstrap,
     sync,
     bills,

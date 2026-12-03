@@ -33,3 +33,7 @@ coverage/
 .codex/
 .agents/
 deployment.json
+
+.wrangler/
+.cloudflare/
+.dev.vars*

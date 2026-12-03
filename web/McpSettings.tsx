@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { McpGrants } from "./McpGrants";
 import { TunnelSettings } from "./TunnelSettings";
 import { Plug } from "lucide-react";
 import { api, useRemote } from "./api";
@@ -36,8 +37,17 @@ export function McpSettings({
       {error && <Notice kind="error">{error}</Notice>}
       {remote.error && <Notice kind="error">{remote.error}</Notice>}
       <p className="muted">
-        通过 OpenAI Secure MCP Tunnel，在 ChatGPT
-        中查询账单、分析收支和使用已验证的账单操作。
+        {remote.data?.endpoint ? (
+          <>
+            公网 MCP 地址 <code>{remote.data.endpoint}</code>。ChatGPT 选择
+            OAuth 登录授权，脚本使用 Bearer API Key。
+          </>
+        ) : (
+          <>
+            通过 OpenAI Secure MCP Tunnel，在 ChatGPT
+            中查询账单、分析收支和使用已验证的账单操作。
+          </>
+        )}
       </p>
       <dl className="detail-list">
         <dt>服务器</dt>
@@ -72,17 +82,23 @@ export function McpSettings({
             ? "断开 MCP 连接"
             : "连接当前账号到 MCP"}
       </button>
-      <p className="footnote">
-        连接后，允许使用该 tunnel 的 ChatGPT
-        工作区可访问此账号的数据和已验证的写入工具。MCP
-        不另设密码；钱迹登录凭证仅加密保存于服务器。退出网页不影响
-        MCP，需要停止访问时请在这里断开。钱迹凭证过期后重新登录即可更新。
-      </p>
-      <TunnelSettings
-        version={version}
-        demo={demo}
-        connected={!!remote.data?.connected}
-      />
+      {remote.data?.endpoint
+        ? remote.data.connected && <McpGrants />
+        : remote.data && (
+            <>
+              <p className="footnote">
+                连接后，允许使用该 tunnel 的 ChatGPT
+                工作区可访问此账号的数据和已验证的写入工具。MCP
+                不另设密码；钱迹登录凭证仅加密保存于服务器。退出网页不影响
+                MCP，需要停止访问时请在这里断开。钱迹凭证过期后重新登录即可更新。
+              </p>
+              <TunnelSettings
+                version={version}
+                demo={demo}
+                connected={!!remote.data?.connected}
+              />
+            </>
+          )}
     </section>
   );
 }

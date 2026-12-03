@@ -14,12 +14,12 @@ patterns = {
     'private-network': r'\b(?:192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)\b',
     'personal-home-path': r'/(?:home|Users)/[A-Za-z0-9_.-]+/',
 }
-forbidden_parts = {'data', 'secrets', 'backups', 'node_modules', 'test-results', 'playwright-report', '.git'}
+forbidden_parts = {'data', 'secrets', 'backups', 'node_modules', 'test-results', 'playwright-report', '.git', '.cloudflare', '.wrangler'}
 forbidden_extensions = {'.db', '.sqlite', '.sqlite3', '.key', '.pem', '.secret', '.har', '.pcap', '.pcapng', '.mitm'}
 errors = []
 for filename in filter(None, files):
     path = Path(filename)
-    if forbidden_parts.intersection(path.parts) or path.suffix in forbidden_extensions or (path.name.startswith('.env') and path.name != '.env.example'):
+    if forbidden_parts.intersection(path.parts) or path.suffix in forbidden_extensions or path.name.startswith('.dev.vars') or (path.name.startswith('.env') and path.name != '.env.example'):
         errors.append(f'{filename}: forbidden publication path')
         continue
     if not path.is_file():
