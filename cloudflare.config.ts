@@ -6,7 +6,8 @@ export default defineConfig({
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-06-01",
     compatibilityFlags: ["nodejs_compat"],
-    workersDev: true,
+    workersDev: false,
+    domains: ["qianji.cloverstd.com"],
     previewUrls: false,
     assets: {
       runWorkerFirst: true,
