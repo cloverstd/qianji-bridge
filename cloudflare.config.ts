@@ -1,4 +1,4 @@
-import { bindings, defineConfig, exports } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 const name = "qianji-bridge";
 export default defineConfig({
   worker: {
@@ -6,6 +6,7 @@ export default defineConfig({
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-06-01",
     compatibilityFlags: ["nodejs_compat"],
+    triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
     workersDev: false,
     domains: ["qianji.cloverstd.com"],
     previewUrls: false,

@@ -14,6 +14,7 @@ test("workerd serves owner API and authenticated MCP through persistent bindings
     uid = "100",
     root = await mkdtemp(join(tmpdir(), "ledger-test-"));
   const bundle = resolve(".cloudflare/output/v1/workers/default/bundle");
+  const cursors = [];
   const options = {
     modules: true,
     modulesRoot: bundle,
@@ -44,6 +45,7 @@ test("workerd serves owner API and authenticated MCP through persistent bindings
             data: { userinfo: user, books: [{ bookid: "-1", name: "Test" }] },
           });
         case "/syncv2/pull":
+          cursors.push(new URLSearchParams(await req.text()).get("lasttimes"));
           return Response.json({
             ec: 200,
             data: {
@@ -113,9 +115,24 @@ test("workerd serves owner API and authenticated MCP through persistent bindings
       ).status,
       403,
     );
+    const tick = async () =>
+      (await mf.getWorker()).scheduled({ cron: "*/5 * * * *" });
+    await tick();
+    assert.deepEqual(cursors, []);
     const login = await post("/api/auth/login", { email, password: "test" });
     assert.equal(login.status, 200);
     cookie = login.headers.get("Set-Cookie").split(";")[0];
+    assert.equal((await post("/api/auth/logout", {})).status, 200);
+    await tick();
+    await tick();
+    assert.deepEqual(cursors, ["0", '{"-1":1}']);
+    const again = await post("/api/auth/login", { email, password: "test" });
+    cookie = again.headers.get("Set-Cookie").split(";")[0];
+    assert.equal(
+      (await (await request("/api/bootstrap", { headers: { cookie } })).json())
+        .scheduledSync,
+      true,
+    );
     assert.equal(
       (await post("/api/settings/mcp", { connected: true })).status,
       200,

@@ -82,13 +82,28 @@ edge.on(
   (c) => c.env.LEDGER.getByName("owner").fetch(c.req.raw),
 );
 edge.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
-export default edge;
+export default {
+  fetch: edge.fetch,
+  async scheduled(_event: ScheduledController, env: Env) {
+    await env.LEDGER.getByName("owner").syncScheduled();
+  },
+};
 export class Ledger extends DurableObject<Env> {
   store = new WorkerStore(this.ctx.storage, this.env.SESSION_KEY);
   client = new QianjiClient((u, i) => fetch(u, i));
   locks = new AccountLocks();
   service = createAccountService(this.store, this.client, this.locks);
   routes = this.createRoutes();
+  async syncScheduled() {
+    const account = this.store.scheduledAccount(this.env.OWNER_EMAIL);
+    if (!account) return;
+    try {
+      await this.service.sync(account, { full: false });
+    } catch (error) {
+      if (!(error instanceof AppError && error.code === "BUSY")) throw error;
+    }
+  }
+
   // This private RPC runs after the OAuth provider validates the code or refresh token.
   redeem(id: string, uid: string, credential: string) {
     const sql = this.store.storage.sql;
@@ -221,6 +236,7 @@ export class Ledger extends DurableObject<Env> {
           token: result.token,
           user: { id: uid, name: result.user.name, email },
         };
+        store.saveScheduledAccount(s);
         if (store.mcpAccount()?.uid === uid) store.connectMcp(s);
       }
       const old = getCookie(c, "qianji_session");
@@ -234,7 +250,10 @@ export class Ledger extends DurableObject<Env> {
       return c.json({ ok: true });
     });
     app.get("/api/bootstrap", async (c) =>
-      c.json(await service.bootstrap(c.get("account"))),
+      c.json({
+        ...(await service.bootstrap(c.get("account"))),
+        scheduledSync: true,
+      }),
     );
     app.post("/api/sync", async (c) =>
       c.json(await service.sync(c.get("account"), await c.req.json())),

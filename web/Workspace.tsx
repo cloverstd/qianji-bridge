@@ -123,7 +123,9 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
       setSyncing(false);
     }
   }, []);
-  const canAutoSync = !!bootstrap && !bootstrap.demo;
+  const realAccount = !!bootstrap && !bootstrap.demo;
+  const serverSync = realAccount && !!bootstrap.scheduledSync;
+  const canAutoSync = realAccount && !serverSync;
   useEffect(() => {
     const listener = () => setPage(location.hash.slice(1) || "overview");
     window.addEventListener("hashchange", listener);
@@ -139,15 +141,16 @@ export function Workspace({ onLogout }: { onLogout: () => void }) {
     if (canAutoSync && page === "bills") void sync();
   }, [canAutoSync, page, sync]);
   useEffect(() => {
-    if (!canAutoSync) return;
+    if (!realAccount) return;
     const timer = window.setInterval(
       () => {
-        void sync();
+        if (serverSync) setVersion((v) => v + 1);
+        else void sync();
       },
       5 * 60 * 1000,
     );
     return () => window.clearInterval(timer);
-  }, [canAutoSync, sync]);
+  }, [realAccount, serverSync, sync]);
   function nav(key: string) {
     location.hash = key;
     setPage(key);
